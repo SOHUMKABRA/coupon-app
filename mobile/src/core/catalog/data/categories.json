@@ -1,0 +1,18 @@
+[
+  { "id": "eyewear", "name": "Eyewear", "keywords": ["sunglasses", "sunglass", "shades", "goggles", "spectacles", "eyeglasses", "glasses", "frames", "contact lens", "lenses", "eyewear"] },
+  { "id": "fashion", "name": "Fashion", "keywords": ["clothes", "clothing", "shirt", "t-shirt", "tshirt", "jeans", "dress", "kurta", "kurti", "saree", "lehenga", "jacket", "hoodie", "trousers", "top", "ethnic wear", "innerwear", "handbag", "bag", "wallet", "belt", "watch", "fashion", "apparel"] },
+  { "id": "footwear", "name": "Footwear", "keywords": ["shoes", "shoe", "sneakers", "sandals", "slippers", "heels", "boots", "footwear", "flip flops"] },
+  { "id": "electronics", "name": "Electronics", "keywords": ["mobile", "phone", "smartphone", "iphone", "laptop", "tv", "television", "headphones", "earphones", "earbuds", "speaker", "camera", "tablet", "ipad", "smartwatch", "charger", "power bank", "monitor", "electronics", "gadget"] },
+  { "id": "appliances", "name": "Appliances", "keywords": ["ac", "air conditioner", "refrigerator", "fridge", "washing machine", "microwave", "mixer", "geyser", "air purifier", "vacuum cleaner", "appliance"] },
+  { "id": "beauty", "name": "Beauty & personal care", "keywords": ["lipstick", "makeup", "skincare", "face wash", "cream", "perfume", "deodorant", "shampoo", "serum", "sunscreen", "cosmetics", "nail polish", "trimmer", "beauty"] },
+  { "id": "home", "name": "Home & kitchen", "keywords": ["furniture", "sofa", "bed", "mattress", "pillow", "bedsheet", "curtains", "decor", "kitchen", "cookware", "utensils", "home"] },
+  { "id": "grocery", "name": "Grocery", "keywords": ["grocery", "groceries", "vegetables", "fruits", "milk", "atta", "rice", "dal", "oil", "snacks", "eggs", "bread", "household"] },
+  { "id": "food", "name": "Food delivery", "keywords": ["food", "pizza", "burger", "biryani", "dinner", "lunch", "breakfast", "restaurant", "meal", "dessert", "cake", "order food"] },
+  { "id": "travel", "name": "Travel", "keywords": ["flight", "flights", "air ticket", "hotel", "hotels", "holiday", "trip", "vacation", "train", "train ticket", "bus", "bus ticket", "travel"] },
+  { "id": "cabs", "name": "Cabs & rides", "keywords": ["cab", "taxi", "ride", "auto", "bike taxi", "airport transfer"] },
+  { "id": "movies", "name": "Movies & events", "keywords": ["movie", "movies", "cinema", "film", "concert", "event", "show tickets", "play"] },
+  { "id": "pharmacy", "name": "Pharmacy & health", "keywords": ["medicine", "medicines", "pharmacy", "lab test", "blood test", "vitamins", "supplements", "health checkup"] },
+  { "id": "bills", "name": "Recharge & bills", "keywords": ["recharge", "mobile recharge", "electricity bill", "bill payment", "dth", "broadband", "gas bill", "fastag", "postpaid"] },
+  { "id": "toys", "name": "Kids & toys", "keywords": ["toys", "toy", "diapers", "baby", "kids"] },
+  { "id": "books", "name": "Books", "keywords": ["book", "books", "novel", "stationery"] }
+]

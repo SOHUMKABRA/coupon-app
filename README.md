@@ -1,2 +1,94 @@
-# coupon-app
-All in one coupon application
+# CouponVault (working name)
+
+An Android app that gathers every coupon, offer and card discount a user has in one place, and answers
+"I want to buy X — where should I buy it, and which coupon and card should I use?"
+
+Target: India, Android only. Shared first as an APK, then published on Google Play.
+
+## What it does
+
+| Feature | How |
+|---|---|
+| Collect offers automatically | Reads **offer notifications** from the user's apps and, in the APK build, **promotional SMS** from business senders. Each message is parsed for the code, discount, cap, minimum order, expiry, merchant and any bank/card offer. |
+| Add offers manually | Paste a message, pick a **screenshot** (read on the device with ML Kit), or type the details. |
+| Detect installed apps | Checks a fixed list of 32 Indian merchant and payment apps; their links open straight in the app. |
+| My cards | User picks bank, card variant, type (credit/debit) and network. **No card number, CVV or expiry is ever stored.** |
+| Find deals | Search a product ("sunglasses") → matching categories → stores that sell it → the user's coupons there + offers on the user's cards → estimated saving (coupon first, then card offer) → "Copy code & shop" opens the store's search page in its app or the browser. |
+| Privacy | Everything is stored in an on-device SQLite database. No account, no server, no cloud backup. OTPs, personal chats and SMS from people are never read. |
+
+## Can the app read other apps' coupons directly?
+
+No. Android sandboxes each app's data and there are no public APIs for a user's personal coupons. The app
+therefore uses the channels Android allows:
+
+- **Notification access** (user grants it in system settings): sees offers as they arrive. Works on Play.
+- **READ_SMS** (APK build only): Google Play restricts this permission to default SMS apps and a few exceptions,
+  so the Play build removes it. SMS offers are still caught through the SMS app's notifications.
+- **Share / paste / screenshot**: works everywhere, no special permission.
+- **Catalog** (merchants, categories, banks, public card offers): bundled JSON that can be refreshed from a URL
+  (`EXPO_PUBLIC_CATALOG_URL`). It is not user data, so this is the only network call the app makes.
+
+## Project layout
+
+```
+mobile/
+  app.config.ts               Expo config; APP_VARIANT=sideload (APK, reads SMS) | play (no SMS)
+  eas.json                    EAS build profiles: "apk" and "play"
+  plugins/with-offer-capture.js   Adds <queries> for catalog apps; adds or blocks READ_SMS
+  modules/offer-capture/      Local native module (Kotlin)
+    OfferNotificationListener.kt  Notification listener → bounded on-device queue
+    OfferCaptureModule.kt         Installed apps, SMS inbox, ML Kit OCR, open link in app
+    OfferFilter.kt                Privacy gate: offer keywords only, no OTPs, no chats or people
+  src/core/                   Pure TypeScript, unit-tested
+    parser/offer-parser.ts    Text → coupon and/or card offer
+    parser/dates.ts           Indian date formats and relative expiries
+    search/search.ts          Product → categories → merchants → ranked offers
+    catalog/data/*.json       Merchants (package names, search URLs), categories, banks, demo card offers
+  src/db/                     SQLite schema (versioned migrations) and queries
+  src/services/               Capture sync, opening merchants, catalog updates
+  src/state/app-data.tsx      App-wide state; syncs whenever the app comes to the foreground
+  src/app/                    Screens (Expo Router): Offers, Find deals, My cards, Settings, Add offer, Add card, Offer details
+```
+
+Stack: Expo SDK 58 (React Native 0.88, TypeScript), Expo Router, expo-sqlite, a local Expo module in Kotlin,
+Google ML Kit text recognition.
+
+## Develop
+
+```bash
+cd mobile
+npm install
+npm test              # parser, dates and search tests
+npm run typecheck
+npm run lint
+```
+
+The app uses a custom native module, so it does **not** run in Expo Go. Use one of:
+
+```bash
+# Local build onto a connected phone or emulator (needs JDK 17 + Android SDK)
+npx expo run:android
+
+# Cloud build, no Android SDK needed (needs a free Expo account)
+npx eas-cli@latest build -p android --profile apk    # installable APK, reads SMS
+npx eas-cli@latest build -p android --profile play   # Play Store bundle, no SMS permission
+```
+
+## Before the Play Store release
+
+- Change the placeholder application id `com.couponvault.app` and the app name in `app.config.ts`.
+  The id can't change after the first upload.
+- Fill in Play's Data safety form (all data stays on the device), and declare the notification-listener use.
+- Turn the demo card offers off for release. They are off by default in release builds and always labelled "Demo".
+- Add a privacy policy URL.
+
+## Known limits / next steps
+
+- **Card offers, fully automated:** today they come from the user's own bank SMS and notifications.
+  For offers the user hasn't received, the next piece is a small scheduled job that collects public bank and
+  card offers and publishes the catalog JSON the app already knows how to download.
+- Gmail import (promo emails). Google classes Gmail read access as a restricted scope, which needs a verification and an annual security assessment.
+- Share-to-app (receive text or images from other apps' share sheet).
+- Expiry reminders (local notifications).
+- WhatsApp Business offers: personal messengers are excluded today for privacy; an opt-in per brand could come later.
+- Ads (planned for revenue): keep any ad SDK away from the offer data, and update the Data safety form.

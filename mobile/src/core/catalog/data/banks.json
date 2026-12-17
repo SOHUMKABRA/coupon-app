@@ -1,0 +1,73 @@
+[
+  { "id": "hdfc", "name": "HDFC Bank", "aliases": ["hdfc bank", "hdfc"], "smsHeaders": ["HDFCBK"], "cards": [
+    { "id": "hdfc-millennia", "name": "Millennia", "type": "credit" },
+    { "id": "hdfc-regalia-gold", "name": "Regalia Gold", "type": "credit" },
+    { "id": "hdfc-infinia", "name": "Infinia", "type": "credit" },
+    { "id": "hdfc-swiggy", "name": "Swiggy HDFC Bank", "type": "credit" },
+    { "id": "hdfc-tata-neu", "name": "Tata Neu HDFC Bank", "type": "credit" },
+    { "id": "hdfc-moneyback-plus", "name": "MoneyBack+", "type": "credit" }
+  ] },
+  { "id": "icici", "name": "ICICI Bank", "aliases": ["icici bank", "icici"], "smsHeaders": ["ICICIB", "ICICIT"], "cards": [
+    { "id": "icici-amazon-pay", "name": "Amazon Pay ICICI", "type": "credit" },
+    { "id": "icici-coral", "name": "Coral", "type": "credit" },
+    { "id": "icici-rubyx", "name": "Rubyx", "type": "credit" },
+    { "id": "icici-sapphiro", "name": "Sapphiro", "type": "credit" }
+  ] },
+  { "id": "sbi", "name": "SBI Card / State Bank of India", "aliases": ["sbi card", "sbi credit card", "sbi", "state bank of india"], "smsHeaders": ["SBICRD", "SBIINB", "SBIUPI"], "cards": [
+    { "id": "sbi-simplyclick", "name": "SimplyCLICK", "type": "credit" },
+    { "id": "sbi-simplysave", "name": "SimplySAVE", "type": "credit" },
+    { "id": "sbi-cashback", "name": "Cashback SBI Card", "type": "credit" },
+    { "id": "sbi-elite", "name": "SBI Card ELITE", "type": "credit" }
+  ] },
+  { "id": "axis", "name": "Axis Bank", "aliases": ["axis bank", "axis"], "smsHeaders": ["AXISBK"], "cards": [
+    { "id": "axis-flipkart", "name": "Flipkart Axis Bank", "type": "credit" },
+    { "id": "axis-ace", "name": "ACE", "type": "credit" },
+    { "id": "axis-magnus", "name": "Magnus", "type": "credit" },
+    { "id": "axis-neo", "name": "Neo", "type": "credit" },
+    { "id": "axis-atlas", "name": "Atlas", "type": "credit" }
+  ] },
+  { "id": "kotak", "name": "Kotak Mahindra Bank", "aliases": ["kotak mahindra bank", "kotak bank", "kotak"], "smsHeaders": ["KOTAKB"], "cards": [
+    { "id": "kotak-league", "name": "League Platinum", "type": "credit" },
+    { "id": "kotak-myntra", "name": "Myntra Kotak", "type": "credit" },
+    { "id": "kotak-811", "name": "811 Debit", "type": "debit" }
+  ] },
+  { "id": "idfc", "name": "IDFC FIRST Bank", "aliases": ["idfc first bank", "idfc first", "idfc"], "smsHeaders": ["IDFCFB"], "cards": [
+    { "id": "idfc-millennia", "name": "Millennia", "type": "credit" },
+    { "id": "idfc-select", "name": "Select", "type": "credit" },
+    { "id": "idfc-wealth", "name": "Wealth", "type": "credit" }
+  ] },
+  { "id": "indusind", "name": "IndusInd Bank", "aliases": ["indusind bank", "indusind"], "smsHeaders": ["INDUSB"], "cards": [
+    { "id": "indusind-legend", "name": "Legend", "type": "credit" },
+    { "id": "indusind-platinum", "name": "Platinum", "type": "credit" }
+  ] },
+  { "id": "yes", "name": "YES Bank", "aliases": ["yes bank"], "smsHeaders": ["YESBNK"], "cards": [
+    { "id": "yes-marquee", "name": "Marquee", "type": "credit" }
+  ] },
+  { "id": "rbl", "name": "RBL Bank", "aliases": ["rbl bank", "rbl"], "smsHeaders": ["RBLBNK"], "cards": [
+    { "id": "rbl-shoprite", "name": "ShopRite", "type": "credit" }
+  ] },
+  { "id": "au", "name": "AU Small Finance Bank", "aliases": ["au small finance bank", "au bank"], "cards": [
+    { "id": "au-lit", "name": "LIT", "type": "credit" }
+  ] },
+  { "id": "hsbc", "name": "HSBC", "aliases": ["hsbc"], "cards": [
+    { "id": "hsbc-live-plus", "name": "Live+", "type": "credit" }
+  ] },
+  { "id": "sc", "name": "Standard Chartered", "aliases": ["standard chartered"], "cards": [
+    { "id": "sc-smart", "name": "Smart", "type": "credit" }
+  ] },
+  { "id": "amex", "name": "American Express", "aliases": ["american express", "amex"], "cards": [
+    { "id": "amex-mrcc", "name": "Membership Rewards", "type": "credit" },
+    { "id": "amex-platinum-travel", "name": "Platinum Travel", "type": "credit" },
+    { "id": "amex-smartearn", "name": "SmartEarn", "type": "credit" }
+  ] },
+  { "id": "bob", "name": "Bank of Baroda (BOBCARD)", "aliases": ["bank of baroda", "bobcard", "bob card"], "cards": [
+    { "id": "bob-eterna", "name": "Eterna", "type": "credit" }
+  ] },
+  { "id": "onecard", "name": "OneCard", "aliases": ["onecard", "one card"], "cards": [
+    { "id": "onecard-metal", "name": "OneCard", "type": "credit" }
+  ] },
+  { "id": "federal", "name": "Federal Bank", "aliases": ["federal bank"], "cards": [] },
+  { "id": "pnb", "name": "Punjab National Bank", "aliases": ["punjab national bank", "pnb"], "cards": [] },
+  { "id": "canara", "name": "Canara Bank", "aliases": ["canara bank"], "cards": [] },
+  { "id": "union", "name": "Union Bank of India", "aliases": ["union bank of india", "union bank"], "cards": [] }
+]
