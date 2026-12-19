@@ -12,7 +12,8 @@ import { getSetting, setSetting } from '@/db/repo';
 
 const KEY = 'catalog_json';
 
-export const catalogUrl: string | null = (Constants.expoConfig?.extra?.catalogUrl as string | null) ?? null;
+const configuredUrl: unknown = Constants.expoConfig?.extra?.catalogUrl;
+export const catalogUrl: string | null = typeof configuredUrl === 'string' && configuredUrl ? configuredUrl : null;
 
 export async function loadStoredCatalog(db: SQLiteDatabase): Promise<Catalog> {
   const raw = await getSetting(db, KEY);

@@ -9,6 +9,12 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 const variant = process.env.APP_VARIANT === 'play' ? 'play' : 'sideload';
 const smsEnabled = variant === 'sideload';
 
+/**
+ * EAS (cloud build) project id. `eas init` prints it but can't write to a dynamic config,
+ * so paste it here once. It is an identifier, not a secret.
+ */
+const easProjectId = '48ee6034-57eb-487d-8e7a-121b8ac85ad5';
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'CouponVault',
@@ -50,6 +56,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     variant,
     smsEnabled,
     /** Optional URL of a newer catalog JSON (merchants, categories, banks, card offers). */
-    catalogUrl: process.env.EXPO_PUBLIC_CATALOG_URL ?? null,
+    // Left out when unset: Expo serialises null as {}, which would look like a configured URL.
+    ...(process.env.EXPO_PUBLIC_CATALOG_URL ? { catalogUrl: process.env.EXPO_PUBLIC_CATALOG_URL } : {}),
+    ...(easProjectId ? { eas: { projectId: easProjectId } } : {}),
   },
 });

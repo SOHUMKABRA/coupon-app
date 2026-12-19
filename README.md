@@ -69,7 +69,9 @@ The app uses a custom native module, so it does **not** run in Expo Go. Use one 
 # Local build onto a connected phone or emulator (needs JDK 17 + Android SDK)
 npx expo run:android
 
-# Cloud build, no Android SDK needed (needs a free Expo account)
+# Cloud build, no Android SDK needed (needs a free Expo account). Run these inside mobile/.
+# First time only: link the project, then paste the printed id into easProjectId in app.config.ts
+npx eas-cli@latest init
 npx eas-cli@latest build -p android --profile apk    # installable APK, reads SMS
 npx eas-cli@latest build -p android --profile play   # Play Store bundle, no SMS permission
 ```
