@@ -41,17 +41,18 @@ function StatusRow({ icon, title, on, children }: { icon: 'notifications_active'
   );
 }
 
-export default function SettingsScreen() {
+/**
+ * Rendered ONLY when GMAIL_CLIENT_ID is set: Google's useAuthRequest throws during
+ * render when the client id is missing, which would crash the whole screen.
+ */
+function GmailSection() {
   const theme = useTheme();
   const app = useAppData();
   const db = useSQLiteContext();
-  const [busy, setBusy] = useState(false);
-
-  // --- Gmail import ---
   const [gmail, setGmail] = useState<string | null>(null);
   const [gmailBusy, setGmailBusy] = useState(false);
   const [request, response, promptAsync] = Google.useAuthRequest({
-    androidClientId: GMAIL_CLIENT_ID || undefined,
+    androidClientId: GMAIL_CLIENT_ID,
     scopes: GMAIL_SCOPES,
   });
 
@@ -95,6 +96,43 @@ export default function SettingsScreen() {
     setGmail(null);
     ToastAndroid.show('Gmail disconnected', ToastAndroid.SHORT);
   };
+
+  if (gmail) {
+    return (
+      <>
+        <Row>
+          <Icon name="check_circle" color={theme.success} />
+          <ThemedText type="smallBold" style={{ flex: 1 }} numberOfLines={1}>
+            {gmail}
+          </ThemedText>
+          <Badge label="Connected" tone="success" />
+        </Row>
+        <ThemedText type="small" themeColor="textSecondary">
+          Offers are imported from promotional emails (Gmail&apos;s Promotions tab). Mail is read on this phone only and
+          never uploaded anywhere.
+        </ThemedText>
+        <Row>
+          <Button label="Import now" icon="sync" variant="secondary" loading={gmailBusy} onPress={() => void importGmail()} />
+          <Button label="Disconnect" variant="ghost" onPress={() => void disconnect()} />
+        </Row>
+      </>
+    );
+  }
+  return (
+    <>
+      <ThemedText type="small" themeColor="textSecondary">
+        Many coupons arrive by email. Connect your Google account to import offers from promotional mail — emails are
+        read on this phone only, and you can disconnect any time.
+      </ThemedText>
+      <Button label="Connect Gmail" icon="mail" variant="secondary" disabled={!request} onPress={() => void promptAsync()} />
+    </>
+  );
+}
+
+export default function SettingsScreen() {
+  const theme = useTheme();
+  const app = useAppData();
+  const [busy, setBusy] = useState(false);
 
   const installedMerchants = useMemo(
     () => app.index.catalog.merchants.filter((m) => m.packages.some((p) => app.installedPackages.has(p))),
@@ -205,36 +243,12 @@ export default function SettingsScreen() {
 
       <SectionTitle>Gmail</SectionTitle>
       <Card>
-        {!GMAIL_CLIENT_ID ? (
+        {GMAIL_CLIENT_ID ? (
+          <GmailSection />
+        ) : (
           <ThemedText type="small" themeColor="textSecondary">
             Gmail import is off in this build. It needs a free Google sign-in key — the README explains the setup.
           </ThemedText>
-        ) : gmail ? (
-          <>
-            <Row>
-              <Icon name="check_circle" color={theme.success} />
-              <ThemedText type="smallBold" style={{ flex: 1 }} numberOfLines={1}>
-                {gmail}
-              </ThemedText>
-              <Badge label="Connected" tone="success" />
-            </Row>
-            <ThemedText type="small" themeColor="textSecondary">
-              Offers are imported from promotional emails (Gmail&apos;s Promotions tab). Mail is read on this phone only and
-              never uploaded anywhere.
-            </ThemedText>
-            <Row>
-              <Button label="Import now" icon="sync" variant="secondary" loading={gmailBusy} onPress={() => void importGmail()} />
-              <Button label="Disconnect" variant="ghost" onPress={() => void disconnect()} />
-            </Row>
-          </>
-        ) : (
-          <>
-            <ThemedText type="small" themeColor="textSecondary">
-              Many coupons arrive by email. Connect your Google account to import offers from promotional mail — emails are
-              read on this phone only, and you can disconnect any time.
-            </ThemedText>
-            <Button label="Connect Gmail" icon="mail" variant="secondary" disabled={!request} onPress={() => void promptAsync()} />
-          </>
         )}
       </Card>
 
