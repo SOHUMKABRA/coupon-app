@@ -1,11 +1,13 @@
 import { NativeModule, requireOptionalNativeModule } from 'expo';
 
-import type { CapturedMessage } from './OfferCapture.types';
+import type { CapturedMessage, SharedContent } from './OfferCapture.types';
 
 declare class OfferCaptureModule extends NativeModule<{}> {
   getInstalledPackages(candidates: string[]): string[];
   isNotificationAccessGranted(): boolean;
   openNotificationAccessSettings(): Promise<void>;
+  openAppNotificationSettings(packageName: string): Promise<boolean>;
+  consumeSharedContent(): SharedContent | null;
   drainCapturedNotifications(): CapturedMessage[];
   pendingNotificationCount(): number;
   isSmsPermissionGranted(): boolean;

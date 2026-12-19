@@ -12,8 +12,10 @@ export const SOURCE_LABEL: Record<CouponSource, string> = {
   manual: 'Added by you',
   clipboard: 'Pasted',
   screenshot: 'Screenshot',
+  share: 'Shared to app',
   notification: 'Notification',
   sms: 'SMS',
+  email: 'Email',
 };
 
 export function merchantLabel(coupon: Coupon, merchant: Merchant | undefined): string {

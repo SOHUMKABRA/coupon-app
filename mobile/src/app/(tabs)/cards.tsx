@@ -99,6 +99,7 @@ export default function CardsScreen() {
                     {offer.sample ? <Badge label="Demo offer" tone="warning" /> : null}
                     {offer.source === 'sms' ? <Badge label="From SMS" /> : null}
                     {offer.source === 'notification' ? <Badge label="From notification" /> : null}
+                    {offer.source === 'email' ? <Badge label="From email" /> : null}
                     {offer.discount.cashback ? <Badge label="Cashback" tone="success" /> : null}
                     {expiry ? <Badge label={expiry} /> : null}
                   </Row>

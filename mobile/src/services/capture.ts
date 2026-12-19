@@ -1,7 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { PermissionsAndroid, Platform } from 'react-native';
 
-import OfferCapture, { type CapturedMessage } from '../../modules/offer-capture';
+import OfferCapture, { type CapturedMessage, type SharedContent } from '../../modules/offer-capture';
 
 import type { CatalogIndex } from '@/core/catalog';
 import { parseOffer } from '@/core/parser/offer-parser';
@@ -35,6 +35,24 @@ export function isNotificationAccessGranted(): boolean {
 
 export async function openNotificationAccessSettings(): Promise<void> {
   await OfferCapture?.openNotificationAccessSettings();
+}
+
+/** Opens Android's notification settings for another app (e.g. Myntra), so the user can turn its offers on. */
+export async function openAppNotificationSettings(packageName: string): Promise<boolean> {
+  try {
+    return (await OfferCapture?.openAppNotificationSettings(packageName)) ?? false;
+  } catch {
+    return false;
+  }
+}
+
+/** Text or screenshot shared via Android's Share menu, if any is waiting. Consumed once. */
+export function consumeSharedContent(): SharedContent | null {
+  try {
+    return OfferCapture?.consumeSharedContent() ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function isSmsPermissionGranted(): boolean {

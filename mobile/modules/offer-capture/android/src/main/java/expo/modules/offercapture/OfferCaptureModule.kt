@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import android.provider.Telephony
 import com.google.mlkit.vision.common.InputImage
@@ -45,6 +46,19 @@ class OfferCaptureModule : Module() {
       val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       context.startActivity(intent)
     }.runOnQueue(Queues.MAIN)
+
+    /**
+     * Opens Android's notification settings page for another app (the "Turn on" button of the
+     * guided setup). Falls back to that app's details page on old Android or custom skins.
+     */
+    AsyncFunction("openAppNotificationSettings") { packageName: String ->
+      openAppNotificationSettings(packageName)
+    }.runOnQueue(Queues.MAIN)
+
+    /** Text/image shared to the app via Android's Share menu, if any. Consumed once. */
+    Function("consumeSharedContent") {
+      SharedContentStore.consume(context)
+    }
 
     /** Returns queued offer notifications and clears the queue. */
     Function("drainCapturedNotifications") {
@@ -87,6 +101,32 @@ class OfferCaptureModule : Module() {
     AsyncFunction("openUrl") { url: String, packageName: String? ->
       openUrl(url, packageName)
     }.runOnQueue(Queues.MAIN)
+  }
+
+  private fun openAppNotificationSettings(packageName: String): Boolean {
+    val activity: Activity? = appContext.currentActivity
+    val starter: Context = activity ?: context
+    val newTask = if (activity == null) Intent.FLAG_ACTIVITY_NEW_TASK else 0
+    if (Build.VERSION.SDK_INT >= 26) {
+      try {
+        starter.startActivity(
+          Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            .addFlags(newTask)
+        )
+        return true
+      } catch (_: ActivityNotFoundException) {
+        // Some OEM skins don't handle this; fall through to the app's details page.
+      }
+    }
+    return try {
+      starter.startActivity(
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")).addFlags(newTask)
+      )
+      true
+    } catch (_: ActivityNotFoundException) {
+      false
+    }
   }
 
   @Suppress("DEPRECATION")

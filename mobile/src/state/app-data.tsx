@@ -14,6 +14,8 @@ import {
   type SyncReport,
 } from '@/services/capture';
 import { loadStoredCatalog, updateCatalog, type CatalogUpdateResult } from '@/services/catalog-update';
+import { syncGmailOffers } from '@/services/gmail';
+import { ensureReminderPermission, rescheduleExpiryReminders } from '@/services/reminders';
 
 export const smsEnabled: boolean = Constants.expoConfig?.extra?.smsEnabled === true;
 
@@ -28,6 +30,8 @@ interface AppData {
   allCardOffers: CardOffer[];
   installedPackages: Set<string>;
   showDemoOffers: boolean;
+  /** Local "offer expires soon" notifications. */
+  expiryReminders: boolean;
   notificationAccess: boolean;
   smsGranted: boolean;
   lastSync: number | null;
@@ -44,6 +48,8 @@ interface AppData {
   addCard(c: repo.NewCard): Promise<void>;
   removeCard(id: string): Promise<void>;
   setShowDemoOffers(v: boolean): Promise<void>;
+  /** Resolves false when Android notification permission is refused. */
+  setExpiryReminders(v: boolean): Promise<boolean>;
   refreshCatalog(): Promise<CatalogUpdateResult>;
   wipe(): Promise<void>;
 }
@@ -59,6 +65,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [capturedCardOffers, setCapturedCardOffers] = useState<CardOffer[]>([]);
   const [installedPackages, setInstalledPackages] = useState<Set<string>>(new Set());
   const [showDemoOffers, setShowDemo] = useState(__DEV__);
+  const [expiryReminders, setExpiryRemindersState] = useState(true);
   const [notificationAccess, setNotificationAccess] = useState(false);
   const [smsGranted, setSmsGranted] = useState(false);
   const [lastSync, setLastSync] = useState<number | null>(null);
@@ -68,17 +75,19 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const index = useMemo(() => indexCatalog(catalog), [catalog]);
 
   const reload = useCallback(async () => {
-    const [c, k, o, demo, last] = await Promise.all([
+    const [c, k, o, demo, last, reminders] = await Promise.all([
       repo.listCoupons(db),
       repo.listCards(db),
       repo.listCapturedCardOffers(db),
       repo.getSetting(db, 'show_demo_offers'),
       repo.getSetting(db, 'last_sync'),
+      repo.getSetting(db, 'expiry_reminders'),
     ]);
     setCoupons(c);
     setCards(k);
     setCapturedCardOffers(o);
     if (demo != null) setShowDemo(demo === '1');
+    setExpiryRemindersState(reminders !== '0'); // on unless turned off
     setLastSync(last ? Number(last) : null);
   }, [db]);
 
@@ -95,6 +104,17 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       setSyncing(true);
       try {
         const report = await syncCapturedOffers(db, index, smsEnabled);
+        try {
+          // Quick incremental check; does nothing when Gmail isn't connected.
+          const gmail = await syncGmailOffers(db, index);
+          if (gmail?.ok) {
+            report.messages += gmail.messages;
+            report.couponsAdded += gmail.couponsAdded;
+            report.cardOffersAdded += gmail.cardOffersAdded;
+          }
+        } catch (e) {
+          console.warn('Gmail sync failed', e); // offline is normal; captured offers still synced
+        }
         await reload();
         return report;
       } catch (e) {
@@ -141,6 +161,23 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, index]);
 
+  // Keep the scheduled "expires soon" notifications in line with the saved coupons.
+  useEffect(() => {
+    if (!ready) return;
+    void (async () => {
+      const hasUpcoming = coupons.some((c) => !c.redeemed && c.expiresAt != null && c.expiresAt > Date.now());
+      if (expiryReminders && hasUpcoming) {
+        // Ask for Android's notification permission once, the first time there is something to remind about.
+        const asked = await repo.getSetting(db, 'reminders_asked');
+        if (!asked) {
+          await repo.setSetting(db, 'reminders_asked', '1');
+          await ensureReminderPermission();
+        }
+      }
+      await rescheduleExpiryReminders(coupons, expiryReminders);
+    })();
+  }, [ready, coupons, expiryReminders, db]);
+
   const allCardOffers = useMemo(
     () => [...capturedCardOffers, ...catalog.cardOffers.filter((o) => showDemoOffers || !o.sample)],
     [capturedCardOffers, catalog.cardOffers, showDemoOffers],
@@ -155,6 +192,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     allCardOffers,
     installedPackages,
     showDemoOffers,
+    expiryReminders,
     notificationAccess,
     smsGranted,
     lastSync,
@@ -195,6 +233,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     async setShowDemoOffers(v) {
       await repo.setSetting(db, 'show_demo_offers', v ? '1' : '0');
       setShowDemo(v);
+    },
+    async setExpiryReminders(v) {
+      await repo.setSetting(db, 'expiry_reminders', v ? '1' : '0');
+      setExpiryRemindersState(v); // the effect above (re)schedules or cancels
+      return v ? await ensureReminderPermission() : true;
     },
     async refreshCatalog() {
       const { result, catalog: next } = await updateCatalog(db, catalog);

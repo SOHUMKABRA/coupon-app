@@ -18,7 +18,7 @@ export interface Discount {
   cashback: boolean;
 }
 
-export type CouponSource = 'manual' | 'clipboard' | 'screenshot' | 'notification' | 'sms';
+export type CouponSource = 'manual' | 'clipboard' | 'screenshot' | 'share' | 'notification' | 'sms' | 'email';
 
 /** A coupon or offer the user owns for a specific merchant. Stored on-device. */
 export interface Coupon {
@@ -40,7 +40,7 @@ export interface Coupon {
   createdAt: number;
 }
 
-export type CardOfferSource = 'catalog' | 'sms' | 'notification' | 'manual';
+export type CardOfferSource = 'catalog' | 'sms' | 'notification' | 'manual' | 'email';
 
 /** A bank or card offer, e.g. "10% off on Myntra with HDFC credit cards". */
 export interface CardOffer {

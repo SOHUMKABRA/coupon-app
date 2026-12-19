@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Switch, ToastAndroid, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -93,6 +93,32 @@ export default function AddCouponScreen() {
     setCardOffer(parsed.cardOffer);
   };
 
+  const readImage = async (uri: string, from: CouponSource) => {
+    setReading(true);
+    try {
+      const text = await recognizeTextInImage(uri);
+      if (!text.trim()) setNotice('No text found in that image.');
+      else readOffer(text, from);
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : 'Could not read the screenshot.');
+    } finally {
+      setReading(false);
+    }
+  };
+
+  // Prefill when something was sent via Android's Share menu: syncs the form once
+  // with what ShareActivity stored, so the setState calls here are intended.
+  const shared = useLocalSearchParams<{ sharedText?: string; sharedImage?: string }>();
+  useEffect(() => {
+    const text = typeof shared.sharedText === 'string' ? shared.sharedText.trim() : '';
+    const image = typeof shared.sharedImage === 'string' ? shared.sharedImage : '';
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (text) readOffer(text, 'share');
+    else if (image) void readImage(image, 'share');
+    // Run once for the share this screen was opened with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shared.sharedText, shared.sharedImage]);
+
   const pasteFromClipboard = async () => {
     const text = await Clipboard.getStringAsync();
     if (!text.trim()) {
@@ -105,16 +131,7 @@ export default function AddCouponScreen() {
   const pickScreenshot = async () => {
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
     if (res.canceled || !res.assets[0]) return;
-    setReading(true);
-    try {
-      const text = await recognizeTextInImage(res.assets[0].uri);
-      if (!text.trim()) setNotice('No text found in that image.');
-      else readOffer(text, 'screenshot');
-    } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'Could not read the screenshot.');
-    } finally {
-      setReading(false);
-    }
+    await readImage(res.assets[0].uri, 'screenshot');
   };
 
   const save = async () => {
