@@ -5,6 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Switch, ToastAndroid, View } from 'react-native';
 
+import { DeveloperCredit } from '@/components/developer-credit';
 import { ThemedText } from '@/components/themed-text';
 import { Badge, Button, Card, Chip, Icon, Row, Screen, SectionTitle } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -294,6 +295,8 @@ export default function SettingsScreen() {
       </Card>
 
       <Button label="Delete all data" icon="delete_forever" variant="danger" onPress={confirmWipe} />
+
+      <DeveloperCredit />
     </Screen>
   );
 }

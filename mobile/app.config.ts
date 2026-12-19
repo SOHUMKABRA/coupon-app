@@ -43,6 +43,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     'expo-router',
+    // "Developed by ASIAN" at the bottom of the launch screen (Android 12+).
+    // Must be listed BEFORE expo-splash-screen: mods run in reverse order, so this then
+    // runs after the splash plugin has written its style and can add to it.
+    ['./plugins/with-splash-branding', { image: './assets/images/splash-branding.png' }],
     ['expo-splash-screen', { backgroundColor: '#5B3DF5', image: './assets/images/splash-icon.png', imageWidth: 76 }],
     'expo-sqlite',
     ['expo-image-picker', { cameraPermission: false, microphonePermission: false }],
