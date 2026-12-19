@@ -45,13 +45,13 @@ class ShareActivity : Activity() {
     }
 
   /** The sender's permission to read its content URI ends with this activity, so copy the image. */
-  private fun copyToCache(uri: Uri): String? =
-    try {
+  private fun copyToCache(uri: Uri): String? {
+    return try {
       val file = File(cacheDir, "shared-${System.currentTimeMillis()}.img")
-      contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { input.copyTo(it) } }
-        ?: return null
-      file.absolutePath
+      val copied = contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { out -> input.copyTo(out) } }
+      if (copied == null) null else file.absolutePath
     } catch (_: Exception) {
       null
     }
+  }
 }
