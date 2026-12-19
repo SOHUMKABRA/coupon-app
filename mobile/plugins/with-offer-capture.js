@@ -36,6 +36,20 @@ const withOfferCapture = (config, { enableSms = false } = {}) => {
     for (const name of packages) {
       if (!existing.has(name)) query.package.push({ $: { 'android:name': name } });
     }
+
+    // Also see apps with a home-screen icon, so merchants added later through a catalog
+    // update are detected without rebuilding the APK. (Explain under Play's data/permissions
+    // declarations: "detects which supported shopping apps are installed, on the device only".)
+    query.intent = query.intent ?? [];
+    const hasLauncherQuery = query.intent.some((i) =>
+      (i.action ?? []).some((a) => a.$['android:name'] === 'android.intent.action.MAIN'),
+    );
+    if (!hasLauncherQuery) {
+      query.intent.push({
+        action: [{ $: { 'android:name': 'android.intent.action.MAIN' } }],
+        category: [{ $: { 'android:name': 'android.intent.category.LAUNCHER' } }],
+      });
+    }
     return cfg;
   });
 };

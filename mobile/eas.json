@@ -6,11 +6,17 @@
     "apk": {
       "distribution": "internal",
       "android": { "buildType": "apk" },
-      "env": { "APP_VARIANT": "sideload" }
+      "env": {
+        "APP_VARIANT": "sideload",
+        "EXPO_PUBLIC_CATALOG_URL": "https://raw.githubusercontent.com/SOHUMKABRA/coupon-app/main/catalog/catalog.json"
+      }
     },
     "play": {
       "android": { "buildType": "app-bundle" },
-      "env": { "APP_VARIANT": "play" }
+      "env": {
+        "APP_VARIANT": "play",
+        "EXPO_PUBLIC_CATALOG_URL": "https://raw.githubusercontent.com/SOHUMKABRA/coupon-app/main/catalog/catalog.json"
+      }
     }
   }
 }

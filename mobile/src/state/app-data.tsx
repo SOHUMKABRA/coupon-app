@@ -13,7 +13,7 @@ import {
   syncCapturedOffers,
   type SyncReport,
 } from '@/services/capture';
-import { loadStoredCatalog, updateCatalog, type CatalogUpdateResult } from '@/services/catalog-update';
+import { catalogUrl, loadStoredCatalog, updateCatalog, type CatalogUpdateResult } from '@/services/catalog-update';
 import { syncGmailOffers } from '@/services/gmail';
 import { ensureReminderPermission, rescheduleExpiryReminders } from '@/services/reminders';
 
@@ -150,6 +150,15 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     refreshDeviceState();
     void sync();
+    // Silent daily catalog check: new merchants/banks/offers arrive without an app update.
+    void (async () => {
+      if (!catalogUrl) return;
+      const last = Number(await repo.getSetting(db, 'catalog_last_check')) || 0;
+      if (Date.now() - last < 24 * 60 * 60 * 1000) return;
+      await repo.setSetting(db, 'catalog_last_check', String(Date.now()));
+      const { result, catalog: next } = await updateCatalog(db, catalog);
+      if (result === 'updated') setCatalog(next);
+    })();
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         refreshDeviceState();

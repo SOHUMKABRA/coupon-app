@@ -14,7 +14,8 @@ Target: India, Android only. Shared first as an APK, then published on Google Pl
 | Gmail import (optional) | "Connect Gmail" in Settings imports offers from promotional email, read on the phone straight from Google (setup below). |
 | Guided setup | Settings → "Get offers from these apps" lists the user's installed merchant apps with one-tap links to each app's notification switch and when its last offer arrived. |
 | Expiry reminders | Local notifications the evening before and the morning an offer expires. No push service; scheduled on the phone. |
-| Detect installed apps | Checks a fixed list of 33 Indian merchant and payment apps; their links open straight in the app. |
+| Detect installed apps | Recognises 53 Indian shopping, food, grocery, travel, health and payment apps out of the box; their links open straight in the app. |
+| Live catalog — no rebuild | The app checks `catalog/catalog.json` (served from this repo on GitHub) once a day. Adding a merchant, bank or public offer there reaches every phone without a new APK: edit the data files, run `node scripts/export-catalog.js` in `mobile/`, push. |
 | My cards | User picks bank, card variant, type (credit/debit) and network. **No card number, CVV or expiry is ever stored.** |
 | Find deals | Search a product ("sunglasses") → matching categories → stores that sell it → the user's coupons there + offers on the user's cards → estimated saving (coupon first, then card offer) → "Copy code & shop" opens the store's search page in its app or the browser. |
 | Privacy | Everything is stored in an on-device SQLite database. No account, no server, no cloud backup. OTPs, personal chats and SMS from people are never read. |
