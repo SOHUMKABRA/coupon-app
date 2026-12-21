@@ -1,22 +1,18 @@
-import * as Google from 'expo-auth-session/providers/google';
 import { router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import * as WebBrowser from 'expo-web-browser';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, Switch, ToastAndroid, View } from 'react-native';
 
 import { DeveloperCredit } from '@/components/developer-credit';
+import { ErrorBoundary } from '@/components/error-boundary';
+import { GmailSection } from '@/components/gmail-section';
 import { ThemedText } from '@/components/themed-text';
 import { Badge, Button, Card, Chip, Icon, Row, Screen, SectionTitle } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { nativeCaptureAvailable, openNotificationAccessSettings, requestSmsPermission } from '@/services/capture';
 import { catalogUrl } from '@/services/catalog-update';
-import { connectGmail, disconnectGmail, getGmailAccount, GMAIL_CLIENT_ID, GMAIL_SCOPES, syncGmailOffers } from '@/services/gmail';
+import { GMAIL_CLIENT_ID } from '@/services/gmail';
 import { smsEnabled, useAppData } from '@/state/app-data';
-
-// Finishes a pending Google sign-in when the browser returns to the app.
-WebBrowser.maybeCompleteAuthSession();
 
 function formatTime(ts: number | null): string {
   if (!ts) return 'never';
@@ -38,94 +34,6 @@ function StatusRow({ icon, title, on, children }: { icon: 'notifications_active'
       </Row>
       {children}
     </View>
-  );
-}
-
-/**
- * Rendered ONLY when GMAIL_CLIENT_ID is set: Google's useAuthRequest throws during
- * render when the client id is missing, which would crash the whole screen.
- */
-function GmailSection() {
-  const theme = useTheme();
-  const app = useAppData();
-  const db = useSQLiteContext();
-  const [gmail, setGmail] = useState<string | null>(null);
-  const [gmailBusy, setGmailBusy] = useState(false);
-  const [request, response, promptAsync] = Google.useAuthRequest({
-    androidClientId: GMAIL_CLIENT_ID,
-    scopes: GMAIL_SCOPES,
-  });
-
-  useEffect(() => {
-    void getGmailAccount().then(setGmail);
-  }, []);
-
-  const importGmail = async (showToast = true) => {
-    setGmailBusy(true);
-    try {
-      const r = await syncGmailOffers(db, app.index);
-      await app.reload();
-      if (!showToast) return;
-      if (!r?.ok) ToastAndroid.show('Could not reach Gmail. Try reconnecting.', ToastAndroid.LONG);
-      else {
-        const added = r.couponsAdded + r.cardOffersAdded;
-        ToastAndroid.show(added ? `Found ${added} offer${added === 1 ? '' : 's'} in your email` : 'No new offers in your email', ToastAndroid.SHORT);
-      }
-    } catch {
-      if (showToast) ToastAndroid.show('Could not reach Gmail. Check your connection.', ToastAndroid.LONG);
-    } finally {
-      setGmailBusy(false);
-    }
-  };
-
-  useEffect(() => {
-    if (response?.type !== 'success' || !response.authentication) return;
-    const auth = response.authentication;
-    void (async () => {
-      const email = await connectGmail(auth);
-      setGmail(email ?? 'Connected');
-      ToastAndroid.show('Gmail connected. Importing offers…', ToastAndroid.SHORT);
-      await importGmail();
-    })();
-    // importGmail is stable enough for this one-shot response effect.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [response]);
-
-  const disconnect = async () => {
-    await disconnectGmail();
-    setGmail(null);
-    ToastAndroid.show('Gmail disconnected', ToastAndroid.SHORT);
-  };
-
-  if (gmail) {
-    return (
-      <>
-        <Row>
-          <Icon name="check_circle" color={theme.success} />
-          <ThemedText type="smallBold" style={{ flex: 1 }} numberOfLines={1}>
-            {gmail}
-          </ThemedText>
-          <Badge label="Connected" tone="success" />
-        </Row>
-        <ThemedText type="small" themeColor="textSecondary">
-          Offers are imported from promotional emails (Gmail&apos;s Promotions tab). Mail is read on this phone only and
-          never uploaded anywhere.
-        </ThemedText>
-        <Row>
-          <Button label="Import now" icon="sync" variant="secondary" loading={gmailBusy} onPress={() => void importGmail()} />
-          <Button label="Disconnect" variant="ghost" onPress={() => void disconnect()} />
-        </Row>
-      </>
-    );
-  }
-  return (
-    <>
-      <ThemedText type="small" themeColor="textSecondary">
-        Many coupons arrive by email. Connect your Google account to import offers from promotional mail — emails are
-        read on this phone only, and you can disconnect any time.
-      </ThemedText>
-      <Button label="Connect Gmail" icon="mail" variant="secondary" disabled={!request} onPress={() => void promptAsync()} />
-    </>
   );
 }
 
@@ -244,7 +152,16 @@ export default function SettingsScreen() {
       <SectionTitle>Gmail</SectionTitle>
       <Card>
         {GMAIL_CLIENT_ID ? (
-          <GmailSection />
+          // A Gmail problem must never take the app down: contain it to this card.
+          <ErrorBoundary
+            name="Gmail section"
+            fallback={
+              <ThemedText type="small" themeColor="textSecondary">
+                Gmail is unavailable right now. Everything else keeps working.
+              </ThemedText>
+            }>
+            <GmailSection />
+          </ErrorBoundary>
         ) : (
           <ThemedText type="small" themeColor="textSecondary">
             Gmail import is off in this build. It needs a free Google sign-in key — the README explains the setup.

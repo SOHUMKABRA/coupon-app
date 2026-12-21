@@ -15,6 +15,9 @@ const smsEnabled = variant === 'sideload';
  */
 const easProjectId = '48ee6034-57eb-487d-8e7a-121b8ac85ad5';
 
+/** Placeholder application id: change it before the first Play Store upload (it can't change later). */
+const androidPackage = 'com.couponvault.app';
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'CouponVault',
@@ -22,12 +25,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   version: '0.1.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
-  scheme: 'couponvault',
+  // Second scheme = the package name: Google sign-in (Gmail) returns to `<package>:/oauthredirect`.
+  scheme: ['couponvault', androidPackage],
   userInterfaceStyle: 'automatic',
   platforms: ['android'],
   android: {
-    // Placeholder application id: change it before the first Play Store upload (it can't change later).
-    package: 'com.couponvault.app',
+    package: androidPackage,
     versionCode: 1,
     adaptiveIcon: {
       backgroundColor: '#EEE9FF',

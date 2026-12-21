@@ -85,19 +85,28 @@ npx eas-cli@latest build -p android --profile play   # Play Store bundle, no SMS
 
 The Settings tab has a "Connect Gmail" option that imports offers from promotional email. The phone talks
 directly to Google's Gmail API with the user's own sign-in; mail never passes through any other server.
-The build needs a free Google OAuth client id, or the option stays hidden:
+The build needs a free Google OAuth client id, or the option stays hidden. (If anything in the Gmail card
+fails, the card shows "Gmail is unavailable" and the rest of the app keeps working.)
 
-1. Go to [console.cloud.google.com](https://console.cloud.google.com), create a project (e.g. "CouponVault").
-2. **APIs & Services → Library**: enable the **Gmail API**.
-3. **APIs & Services → OAuth consent screen**: External, app name CouponVault, your email.
-   Add the scope `gmail.readonly`. Keep **Publishing status: Testing** and add each tester's Gmail
-   address under *Test users* (up to 100). A public release later requires Google's verification of this scope.
-4. **Credentials → Create credentials → OAuth client ID → Android.**
+1. Go to [console.cloud.google.com](https://console.cloud.google.com) and create a project (e.g. "CouponVault").
+2. **APIs & Services → Library**: search **Gmail API** → **Enable**.
+3. **Google Auth Platform** (older UI: *OAuth consent screen*) → **Get started**: app name CouponVault,
+   your support email, audience **External**, contact email → Create.
+4. **Audience → Test users → Add users**: add every Gmail address that will use Gmail import (up to 100).
+   Keep the publishing status on **Testing**. A public release later requires Google's verification of this scope.
+5. **Data Access → Add or remove scopes**: add `.../auth/gmail.readonly` (plus `openid` and `email`) → Save.
+6. **Clients → Create client → Android**:
    - Package name: `com.couponvault.app` (keep in step with `app.config.ts`).
-   - SHA-1 fingerprint: run `npx eas-cli@latest credentials -p android` in `mobile/` and copy the keystore's SHA-1.
-5. Put the client id in the build:
-   in `mobile/eas.json`, add `"EXPO_PUBLIC_GOOGLE_CLIENT_ID": "<your id>.apps.googleusercontent.com"` to the
-   `env` of both the `apk` and `play` profiles, then rebuild.
+   - SHA-1 certificate fingerprint of the EAS signing key:
+     `8D:DF:3D:4D:50:47:24:D1:FF:3E:18:19:4B:D9:66:A9:47:07:4D:B6`
+     (re-check any time with `npx eas-cli@latest credentials -p android` in `mobile/`).
+   - After creating it, open the client → **Advanced settings** → tick **Enable custom URI scheme** → Save.
+     Without this Google rejects the sign-in with "invalid_request".
+7. Copy the **Client ID** (ends in `.apps.googleusercontent.com`). In `mobile/eas.json`, add
+   `"EXPO_PUBLIC_GOOGLE_CLIENT_ID": "<client id>"` to the `env` of both the `apk` and `play` profiles, then rebuild.
+
+When signing in, Google shows "Google hasn't verified this app" while the project is in Testing:
+tap **Continue**. Only the test users from step 4 can sign in.
 
 ## Before the Play Store release
 
